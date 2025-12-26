@@ -1,31 +1,102 @@
+import AddCategoryModal from "@/src/components/AddCategoryModal";
+import CategoriesModel from "@/src/components/CategoriesModel";
+import { CategoryList } from "@/src/components/CategoryList";
+import ExpensTypeBtn from "@/src/components/ExpensTypeBtn";
+import ShortNoteModal from "@/src/components/ShortNoteModal";
+import Backbutton from "@/src/components/utils/Backbutton";
 import CardView from "@/src/components/utils/CardView";
+// import { categories } from "@/src/data/categories";
 import useTheme from "@/src/hooks/useTheme";
 import { spacing } from "@/src/themes";
+import { ICategory, ITransaction } from "@/src/types/data";
+import useTransactionsStore from "@/src/zustand/storage";
+import useCategoriesStore from "@/src/zustand/useCategoriesStore";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import React from "react";
+import { useRouter } from "expo-router";
+import React, { useState } from "react";
 import {
   StyleSheet,
   Text,
   TextInput,
+  ToastAndroid,
   TouchableHighlight,
   TouchableOpacity,
   View,
 } from "react-native";
 
 const newTransaction = () => {
+  const [openAddCategoryModal, setOpenAddCategoryModal] =
+    useState<boolean>(false);
+  const [openShortNoteModal, setOpenShortNoteModal] = useState<boolean>(false);
+  const [shortNote, setShortNote] = useState<string>("");
+  const [expenseType, setExpenseType] = useState<"expense" | "income">(
+    "expense"
+  );
+  const [selectedCategory, setSelectedCategory] = useState<ICategory | null>(
+    null
+  );
+  const [amount, setAmount] = useState<number>();
+  const [openCategoryModel, setOpenCategoryModel] = useState<boolean>(false);
+  const [title, setTitle] = useState<string>("");
   const { colors } = useTheme();
+
+  const addTransaction = useTransactionsStore((store) => store.addTransaction);
+  const categories = useCategoriesStore((store) => store.categories);
+  const recentUsedCategories = useCategoriesStore(
+    (store) => store.recentUsedCategories
+  );
+  const updateRecentUsedCategories = useCategoriesStore(
+    (store) => store.updateRecentUsedCategories
+  );
+
+  const uniqueCategories = new Set([...recentUsedCategories, ...categories]);
+
+  const router = useRouter();
+
+  const handleSaveTransaction = () => {
+    if (!expenseType || !selectedCategory || !amount) {
+      ToastAndroid.show("Please fill all the fields", ToastAndroid.SHORT);
+      return;
+    }
+    const newTransaction: ITransaction = {
+      amount,
+      category: selectedCategory,
+      date: new Date(),
+      expenseType,
+      id: Date.now().toString(),
+      title,
+      shortNote,
+    };
+    addTransaction(newTransaction);
+    updateRecentUsedCategories(selectedCategory);
+    ToastAndroid.show("Transaction saved successfully", ToastAndroid.SHORT);
+    router.dismiss();
+  };
+
+  // useEffect(() => {
+  //   StorageService.get(STORAGE_KEYS.RECENT_USED_CATEGORIES).then((value) => {
+  //     if (value) {
+  //       setRecentUsedCategories(value as ICategory[]);
+  //     }
+  //   });
+  // });
   return (
     <View style={{ ...styles.screen, backgroundColor: colors.background }}>
       {/* header */}
       <View style={styles.header}>
-        <TouchableOpacity>
-          <Ionicons name="chevron-back" size={28} color={colors.textPrimary} />
-        </TouchableOpacity>
+        <Backbutton />
         <Text style={{ ...styles.headerText, color: colors.textPrimary }}>
           New Transaction
         </Text>
         <TouchableOpacity
-          style={{ ...styles.saveButton, backgroundColor: colors.primaryLight }}
+          style={{
+            ...styles.saveButton,
+            backgroundColor:
+              expenseType && selectedCategory && amount
+                ? colors.primary
+                : colors.primaryLight,
+          }}
+          onPress={handleSaveTransaction}
         >
           <Text style={{ color: colors.textOnPrimary }}>Save</Text>
           <Ionicons
@@ -36,30 +107,80 @@ const newTransaction = () => {
         </TouchableOpacity>
       </View>
 
+      {/* <ScrollView> */}
       <CardView>
-        <View>
+        <View style={{ height: "100%" }}>
           {/* card header */}
           <View style={{ ...styles.cardHeader }}>
-            <View
-              style={{ ...styles.expenseType, backgroundColor: colors.primary }}
+            <ExpensTypeBtn
+              selectedCategory={selectedCategory}
+              expenseType="expense"
+              activeExpenseType={expenseType}
+              setActiveExpenseType={setExpenseType}
+            />
+            <ExpensTypeBtn
+              selectedCategory={selectedCategory}
+              expenseType="income"
+              activeExpenseType={expenseType}
+              setActiveExpenseType={setExpenseType}
+            />
+            {/* <View
+              style={{
+                ...styles.expenseType,
+                backgroundColor: colors.primary,
+              }}
             >
-              <Ionicons
-                name="arrow-up-outline"
-                size={24}
-                color={colors.textOnPrimary}
-              />
-              <Text style={{ color: colors.textOnPrimary }}>Income</Text>
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+              >
+                <View
+                  style={{
+                    ...styles.expenseIcon,
+                    backgroundColor: colors.income,
+                  }}
+                >
+                  <Ionicons name="arrow-up-outline" size={16} color={"white"} />
+                </View>
+
+                <Text style={{ color: colors.textOnPrimary }}>Income</Text>
+              </View>
+              {selectedCategory && (
+                <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+                  {selectedCategory.icon} {selectedCategory.name}
+                </Text>
+              )}
             </View>
+
             <View
-              style={{ ...styles.expenseType, borderColor: colors.divider }}
+              style={{
+                ...styles.expenseType,
+                // backgroundColor: colors.primary,
+              }}
             >
-              <Ionicons
-                name="arrow-down-outline"
-                size={24}
-                color={colors.textPrimary}
-              />
-              <Text style={{ color: colors.textPrimary }}>Expenses</Text>
-            </View>
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
+              >
+                <View
+                  style={{
+                    ...styles.expenseIcon,
+                    backgroundColor: colors.expense,
+                  }}
+                >
+                  <Ionicons
+                    name="arrow-down-outline"
+                    size={16}
+                    color={"white"}
+                  />
+                </View>
+
+                <Text style={{ color: colors.textOnPrimary }}>Expense</Text>
+              </View>
+              {selectedCategory && (
+                <Text style={{ color: colors.textMuted, fontSize: 12 }}>
+                  {selectedCategory.icon} {selectedCategory.name}
+                </Text>
+              )}
+            </View> */}
           </View>
 
           <View
@@ -84,6 +205,9 @@ const newTransaction = () => {
               placeholderTextColor={colors.textSecondary}
               style={{ ...styles.amountInput, color: colors.textPrimary }}
               inputMode="numeric"
+              autoFocus
+              value={amount?.toString()}
+              onChangeText={(text) => setAmount(Number(text))}
             />
           </View>
 
@@ -93,7 +217,7 @@ const newTransaction = () => {
               borderColor: colors.divider,
             }}
           >
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => setOpenShortNoteModal(true)}>
               <Ionicons
                 name="create-outline"
                 size={24}
@@ -101,16 +225,18 @@ const newTransaction = () => {
               />
             </TouchableOpacity>
             <TextInput
-              placeholder="Add a note"
+              placeholder="Transaction title"
               placeholderTextColor={colors.textSecondary}
               style={{
                 ...styles.addNoteInput,
                 color: colors.textPrimary,
               }}
+              value={title}
+              onChangeText={setTitle}
             />
           </View>
 
-          <View>
+          <View style={{ flex: 1 }}>
             <View style={{ ...styles.categoryHeader }}>
               <Ionicons
                 name="pricetag-outline"
@@ -126,7 +252,10 @@ const newTransaction = () => {
               >
                 Category
               </Text>
-              <TouchableOpacity style={{ ...styles.categoryAddBtn }}>
+              <TouchableOpacity
+                style={{ ...styles.categoryAddBtn }}
+                onPress={() => setOpenAddCategoryModal(true)}
+              >
                 <Ionicons
                   name="add-outline"
                   size={28}
@@ -136,117 +265,46 @@ const newTransaction = () => {
             </View>
             <View style={{ ...styles.categoryItemsContainer }}>
               <View
-                style={{ ...styles.categoryItem, borderColor: colors.divider }}
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
               >
-                <Ionicons
-                  name="pizza-outline"
-                  size={24}
-                  color={colors.textMuted}
-                />
-                <Text style={{ color: colors.textMuted, fontWeight: 500 }}>
-                  Food
-                </Text>
+                <Text>Recent used categories</Text>
+                <TouchableOpacity onPress={() => setOpenCategoryModel(true)}>
+                  <Text style={{ color: colors.primary }}>View all</Text>
+                </TouchableOpacity>
               </View>
-              <View
-                style={{ ...styles.categoryItem, borderColor: colors.divider }}
-              >
-                <Ionicons
-                  name="pizza-outline"
-                  size={24}
-                  color={colors.textMuted}
-                />
-                <Text style={{ color: colors.textMuted, fontWeight: 500 }}>
-                  Food
-                </Text>
-              </View>
-              <View
-                style={{ ...styles.categoryItem, borderColor: colors.divider }}
-              >
-                <Ionicons
-                  name="pizza-outline"
-                  size={24}
-                  color={colors.textMuted}
-                />
-                <Text style={{ color: colors.textMuted, fontWeight: 500 }}>
-                  Food
-                </Text>
-              </View>
-              <View
-                style={{ ...styles.categoryItem, borderColor: colors.divider }}
-              >
-                <Ionicons
-                  name="pizza-outline"
-                  size={24}
-                  color={colors.textMuted}
-                />
-                <Text style={{ color: colors.textMuted, fontWeight: 500 }}>
-                  Food
-                </Text>
-              </View>
-              <View
-                style={{ ...styles.categoryItem, borderColor: colors.divider }}
-              >
-                <Ionicons
-                  name="pizza-outline"
-                  size={24}
-                  color={colors.textMuted}
-                />
-                <Text style={{ color: colors.textMuted, fontWeight: 500 }}>
-                  Food
-                </Text>
-              </View>
-              <View
-                style={{ ...styles.categoryItem, borderColor: colors.divider }}
-              >
-                <Ionicons
-                  name="pizza-outline"
-                  size={24}
-                  color={colors.textMuted}
-                />
-                <Text style={{ color: colors.textMuted, fontWeight: 500 }}>
-                  Food
-                </Text>
-              </View>
-              <View
-                style={{ ...styles.categoryItem, borderColor: colors.divider }}
-              >
-                <Ionicons
-                  name="pizza-outline"
-                  size={24}
-                  color={colors.textMuted}
-                />
-                <Text style={{ color: colors.textMuted, fontWeight: 500 }}>
-                  Food
-                </Text>
-              </View>
-              <View
-                style={{ ...styles.categoryItem, borderColor: colors.divider }}
-              >
-                <Ionicons
-                  name="pizza-outline"
-                  size={24}
-                  color={colors.textMuted}
-                />
-                <Text style={{ color: colors.textMuted, fontWeight: 500 }}>
-                  Food & drinks
-                </Text>
-              </View>
-              <View
-                style={{ ...styles.categoryItem, borderColor: colors.divider }}
-              >
-                <Ionicons
-                  name="pizza-outline"
-                  size={24}
-                  color={colors.textMuted}
-                />
-                <Text style={{ color: colors.textMuted, fontWeight: 500 }}>
-                  Food
-                </Text>
-              </View>
+
+              <CategoryList
+                data={Array.from(uniqueCategories).slice(0, 6)}
+                setSelectedCategory={setSelectedCategory}
+                selectedCategory={selectedCategory}
+              />
             </View>
           </View>
         </View>
       </CardView>
+      <CategoriesModel
+        open={openCategoryModel}
+        onClose={() => setOpenCategoryModel(false)}
+        setSelectedCategory={setSelectedCategory}
+        selectedCategory={selectedCategory}
+      />
+      <ShortNoteModal
+        open={openShortNoteModal}
+        onClose={() => setOpenShortNoteModal(false)}
+        setShortNote={setShortNote}
+        shortNote={shortNote}
+      />
+      <AddCategoryModal
+        open={openAddCategoryModal}
+        onClose={() => setOpenAddCategoryModal(false)}
+        expenseType={expenseType}
+        // setShortNote={setShortNote}
+        // shortNote={shortNote}
+      />
     </View>
   );
 };
@@ -254,7 +312,9 @@ const newTransaction = () => {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    height: "auto",
     paddingHorizontal: spacing.screenPaddingLg,
+    paddingBottom: spacing.screenPaddingLg,
   },
   header: {
     height: 100,
@@ -282,14 +342,20 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   expenseType: {
-    flexDirection: "row",
+    // flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
     flex: 1,
     borderWidth: 1,
     borderRadius: 100,
     height: 50,
+  },
+  expenseIcon: {
+    width: 20,
+    height: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 100,
   },
   amountInputContainer: {
     flexDirection: "row",
@@ -337,9 +403,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   categoryItemsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
+    height: "auto",
+    flex: 1,
+    // flexDirection: "row",
+    // flexWrap: "wrap",
+    // gap: 10,
     paddingBottom: 20,
   },
 });

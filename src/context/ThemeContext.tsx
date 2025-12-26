@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, ReactNode, useEffect, useState } from "react";
+import { STORAGE_KEYS } from "../services/storage/storage.keys";
+import { StorageService } from "../services/storage/storage.service";
 import { getTheme, IColorSchema, ThemeType } from "../themes/theme";
 
 interface ThemeContextType {
@@ -17,12 +19,18 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [themeName, setThemeName] = useState<ThemeType>("theme1");
 
   useEffect(() => {
-    AsyncStorage.getItem("darkMode").then((value) => {
-      if (value) setIsDarkMode(JSON.parse(value));
+    StorageService.get(STORAGE_KEYS.DARK_MODE).then((value) => {
+      if (value) setIsDarkMode(value as boolean);
     });
-    AsyncStorage.getItem("theme").then((value) => {
-      if (value) setIsDarkMode(JSON.parse(value));
+    StorageService.get(STORAGE_KEYS.THEME).then((value) => {
+      if (value) setThemeName(value as ThemeType);
     });
+    // AsyncStorage.getItem("darkMode").then((value) => {
+    //   if (value) setIsDarkMode(JSON.parse(value));
+    // });
+    // AsyncStorage.getItem("theme").then((value) => {
+    //   if (value) setIsDarkMode(JSON.parse(value));
+    // });
     // getItem("theme").then((value) => {
     //   if (value) setThemeName(value);
     // });
@@ -40,7 +48,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const theme = getTheme(themeName);
   console.log(isDarkMode);
 
-  const colors = !isDarkMode ? theme.dark : theme.light;
+  const colors = isDarkMode ? theme.dark : theme.light;
 
   return (
     <ThemeContext.Provider value={{ isDarkMode, toggleDarkMode, colors }}>

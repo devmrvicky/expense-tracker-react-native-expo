@@ -5,44 +5,47 @@ import ExpenseCard from "@/src/components/ExpenseCard";
 import UserProfile from "@/src/components/UserProfile";
 import useTheme from "@/src/hooks/useTheme";
 import { spacing } from "@/src/themes";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import useTransactionsStore from "@/src/zustand/storage";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 
 export default function Home() {
   const { colors } = useTheme();
+
+  const transactions = useTransactionsStore((store) => store.transactions);
+  const date = useTransactionsStore((store) => store.date);
+  const filteredTransactions = transactions.filter(
+    (transaction) => transaction.date.getMonth() === date.getMonth()
+  );
+
   return (
     // <ScrollView>
     <View style={{ ...styles.homeScreen, backgroundColor: colors.background }}>
-      <ScrollView
-        StickyHeaderComponent={DateChanger}
-        showsVerticalScrollIndicator={false}
-        // stickyHeaderIndices={[1]}
-      >
-        <View style={{ flex: 1, gap: 5 }}>
-          <View style={styles.header}>
-            <UserProfile userName="VikashK." />
-            {/* <TouchableOpacity>
+      <View style={{ flex: 1, gap: 5 }}>
+        <View style={styles.header}>
+          <UserProfile userName="VikashK." />
+          {/* <TouchableOpacity>
             <Ionicons name="exit-outline" size={24} color="black" />
           </TouchableOpacity> */}
-          </View>
-          <DateChanger />
-          <BalanceCard />
-          <Text style={{ ...styles.recentExpenses, color: colors.textPrimary }}>
-            Recent expenses
-          </Text>
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
-          <ExpenseCard />
         </View>
-      </ScrollView>
+        <DateChanger />
+        <BalanceCard transactions={filteredTransactions} />
+        <Text style={{ ...styles.recentExpenses, color: colors.textPrimary }}>
+          Recent expenses
+        </Text>
+        <FlatList
+          data={filteredTransactions}
+          renderItem={({ item }) => <ExpenseCard {...item} />}
+          keyExtractor={(item) => item.id}
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            gap: 5,
+          }}
+          ListEmptyComponent={
+            <Text>There is no any transaction in this month.</Text>
+          }
+        />
+      </View>
+
       <AddButton colors={colors} />
     </View>
     // </ScrollView>

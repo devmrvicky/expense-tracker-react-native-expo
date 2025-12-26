@@ -1,10 +1,23 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import useTheme from "../hooks/useTheme";
+import { ITransaction } from "../types/data";
 import CardView from "./utils/CardView";
 
-const BalanceCard = () => {
+const getSumOfAmount = (
+  transactions: ITransaction[],
+  expenseType: "income" | "expense"
+) =>
+  transactions
+    .filter((t) => t.expenseType === expenseType)
+    .map((t) => t.amount)
+    .reduce((c, a, i) => c + a, 0);
+
+const BalanceCard = ({ transactions }: { transactions: ITransaction[] }) => {
   const { colors } = useTheme();
+  const incomeAmount = getSumOfAmount(transactions, "income");
+  const expenseAmount = getSumOfAmount(transactions, "expense");
+
   return (
     <CardView padding={20}>
       <View style={styles.cardHeader}>
@@ -18,7 +31,7 @@ const BalanceCard = () => {
             color: colors.textPrimary,
           }}
         >
-          $49700.00
+          {incomeAmount - expenseAmount}
         </Text>
       </View>
       <View style={styles.cardBody}>
@@ -26,7 +39,9 @@ const BalanceCard = () => {
           <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
             Income
           </Text>
-          <Text style={{ color: colors.income, fontSize: 16 }}>$50000.00</Text>
+          <Text style={{ color: colors.income, fontSize: 16 }}>
+            {incomeAmount}
+          </Text>
         </View>
         <View style={{ width: 1, backgroundColor: colors.divider }} />
         <View style={{ ...styles.amountBody }}>
@@ -37,7 +52,7 @@ const BalanceCard = () => {
               ...styles.expenseAmount,
             }}
           >
-            Expenses
+            Expense
           </Text>
           <Text
             style={{
@@ -46,7 +61,7 @@ const BalanceCard = () => {
               ...styles.expenseAmount,
             }}
           >
-            $300.00
+            {expenseAmount}
           </Text>
         </View>
       </View>

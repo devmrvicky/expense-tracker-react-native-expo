@@ -2,9 +2,30 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import useTheme from "../hooks/useTheme";
+import useTransactionsStore from "../zustand/storage";
+
+const months = [
+  "JAN",
+  "FEB",
+  "MAR",
+  "APR",
+  "MAY",
+  "JUN",
+  "JUL",
+  "AUG",
+  "SEP",
+  "OCT",
+  "NOV",
+  "DEC",
+];
 
 const DateChanger = () => {
   const { colors } = useTheme();
+  const Date = useTransactionsStore((store) => store.date);
+  const formatedDate = `${Date.getDate()} ${
+    months[Date.getMonth()]
+  }, ${Date.getFullYear()}`;
+
   return (
     <View style={{ ...styles.container, backgroundColor: colors.card }}>
       <TouchableOpacity>
@@ -12,7 +33,7 @@ const DateChanger = () => {
       </TouchableOpacity>
       <TouchableOpacity style={styles.date}>
         <Text style={{ ...styles.dateText, color: colors.textPrimary }}>
-          22 Dec 2025
+          {formatedDate}
         </Text>
       </TouchableOpacity>
       <TouchableOpacity>

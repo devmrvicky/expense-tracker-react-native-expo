@@ -1,16 +1,24 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import useTheme from "../hooks/useTheme";
+import { ITransaction } from "../types/data";
 import CardView from "./utils/CardView";
 
-const ExpenseCard = () => {
+const ExpenseCard = ({
+  id,
+  amount,
+  category,
+  date,
+  expenseType,
+  title,
+}: ITransaction) => {
   const { colors } = useTheme();
   return (
     <CardView padding={15}>
       <View style={styles.cardBody}>
-        <View style={{ ...styles.icon, backgroundColor: colors.success }}>
-          <Ionicons name="cafe-outline" size={24} color={"white"} />
+        <View style={{ ...styles.icon, backgroundColor: category.color }}>
+          {/* <Ionicons name="cafe-outline" size={24} color={"white"} /> */}
+          <Text style={{ fontSize: 20 }}>{category.icon}</Text>
         </View>
         <View style={styles.title}>
           <Text
@@ -19,21 +27,27 @@ const ExpenseCard = () => {
               fontWeight: "medium",
               color: colors.textPrimary,
             }}
+            numberOfLines={1}
           >
-            Salary
+            {title ? title : "untitled"}
           </Text>
           <Text style={{ fontSize: 12, color: colors.textSecondary }}>
-            incom
+            {category.name}
           </Text>
         </View>
         <View>
           <Text
-            style={{ fontSize: 16, fontWeight: 400, color: colors.success }}
+            style={{
+              fontSize: 16,
+              fontWeight: 400,
+              color:
+                expenseType === "expense" ? colors.expense : colors.success,
+            }}
           >
-            +$9990000.00
+            {expenseType === "expense" ? `- ${amount}` : `+ ${amount}`}
           </Text>
           <Text style={{ fontSize: 12, color: colors.textSecondary }}>
-            May 22, 2025
+            {date.toTimeString()}
           </Text>
         </View>
       </View>

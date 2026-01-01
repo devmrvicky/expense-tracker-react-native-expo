@@ -5,11 +5,10 @@ import ExpensTypeBtn from "@/src/components/ExpensTypeBtn";
 import ShortNoteModal from "@/src/components/ShortNoteModal";
 import Backbutton from "@/src/components/utils/Backbutton";
 import CardView from "@/src/components/utils/CardView";
-// import { categories } from "@/src/data/categories";
+import useSQLiteTransactionDB from "@/src/hooks/useSQLiteTransactionDB";
 import useTheme from "@/src/hooks/useTheme";
 import { spacing } from "@/src/themes";
 import { ICategory, ITransaction } from "@/src/types/data";
-import useTransactionsStore from "@/src/zustand/storage";
 import useCategoriesStore from "@/src/zustand/useCategoriesStore";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
@@ -40,7 +39,6 @@ const newTransaction = () => {
   const [title, setTitle] = useState<string>("");
   const { colors } = useTheme();
 
-  const addTransaction = useTransactionsStore((store) => store.addTransaction);
   const categories = useCategoriesStore((store) => store.categories);
   const recentUsedCategories = useCategoriesStore(
     (store) => store.recentUsedCategories
@@ -51,35 +49,39 @@ const newTransaction = () => {
 
   const uniqueCategories = new Set([...recentUsedCategories, ...categories]);
 
+  const { addTransaction } = useSQLiteTransactionDB();
+
   const router = useRouter();
 
-  const handleSaveTransaction = () => {
+  const handleSaveTransaction = async () => {
     if (!expenseType || !selectedCategory || !amount) {
       ToastAndroid.show("Please fill all the fields", ToastAndroid.SHORT);
       return;
     }
     const newTransaction: ITransaction = {
       amount,
-      category: selectedCategory,
-      date: new Date(),
+      categoryId: selectedCategory.id,
+      createdAt: new Date(),
       expenseType,
       id: Date.now().toString(),
       title,
       shortNote,
     };
-    addTransaction(newTransaction);
+    await addTransaction(newTransaction);
     updateRecentUsedCategories(selectedCategory);
     ToastAndroid.show("Transaction saved successfully", ToastAndroid.SHORT);
     router.dismiss();
   };
 
-  // useEffect(() => {
-  //   StorageService.get(STORAGE_KEYS.RECENT_USED_CATEGORIES).then((value) => {
-  //     if (value) {
-  //       setRecentUsedCategories(value as ICategory[]);
-  //     }
-  //   });
-  // });
+  const handleSelectCategory = (category: ICategory | null) => {
+    if (!category) {
+      ToastAndroid.show("Please select a category", ToastAndroid.SHORT);
+      return;
+    }
+    updateRecentUsedCategories(category);
+    setSelectedCategory(category);
+  };
+
   return (
     <View style={{ ...styles.screen, backgroundColor: colors.background }}>
       {/* header */}
@@ -124,63 +126,6 @@ const newTransaction = () => {
               activeExpenseType={expenseType}
               setActiveExpenseType={setExpenseType}
             />
-            {/* <View
-              style={{
-                ...styles.expenseType,
-                backgroundColor: colors.primary,
-              }}
-            >
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
-              >
-                <View
-                  style={{
-                    ...styles.expenseIcon,
-                    backgroundColor: colors.income,
-                  }}
-                >
-                  <Ionicons name="arrow-up-outline" size={16} color={"white"} />
-                </View>
-
-                <Text style={{ color: colors.textOnPrimary }}>Income</Text>
-              </View>
-              {selectedCategory && (
-                <Text style={{ color: colors.textMuted, fontSize: 12 }}>
-                  {selectedCategory.icon} {selectedCategory.name}
-                </Text>
-              )}
-            </View>
-
-            <View
-              style={{
-                ...styles.expenseType,
-                // backgroundColor: colors.primary,
-              }}
-            >
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
-              >
-                <View
-                  style={{
-                    ...styles.expenseIcon,
-                    backgroundColor: colors.expense,
-                  }}
-                >
-                  <Ionicons
-                    name="arrow-down-outline"
-                    size={16}
-                    color={"white"}
-                  />
-                </View>
-
-                <Text style={{ color: colors.textOnPrimary }}>Expense</Text>
-              </View>
-              {selectedCategory && (
-                <Text style={{ color: colors.textMuted, fontSize: 12 }}>
-                  {selectedCategory.icon} {selectedCategory.name}
-                </Text>
-              )}
-            </View> */}
           </View>
 
           <View
@@ -271,7 +216,9 @@ const newTransaction = () => {
                   alignItems: "center",
                 }}
               >
-                <Text>Recent used categories</Text>
+                <Text style={{ color: colors.textSecondary }}>
+                  Recent used categories
+                </Text>
                 <TouchableOpacity onPress={() => setOpenCategoryModel(true)}>
                   <Text style={{ color: colors.primary }}>View all</Text>
                 </TouchableOpacity>
@@ -279,7 +226,7 @@ const newTransaction = () => {
 
               <CategoryList
                 data={Array.from(uniqueCategories).slice(0, 6)}
-                setSelectedCategory={setSelectedCategory}
+                setSelectedCategory={handleSelectCategory}
                 selectedCategory={selectedCategory}
               />
             </View>
@@ -289,7 +236,8 @@ const newTransaction = () => {
       <CategoriesModel
         open={openCategoryModel}
         onClose={() => setOpenCategoryModel(false)}
-        setSelectedCategory={setSelectedCategory}
+        categories={categories}
+        setSelectedCategory={handleSelectCategory}
         selectedCategory={selectedCategory}
       />
       <ShortNoteModal

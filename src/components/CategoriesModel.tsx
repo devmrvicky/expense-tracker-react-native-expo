@@ -1,27 +1,22 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import React, { useState } from "react";
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { categories } from "../data/categories";
+import { StyleSheet, TextInput, View } from "react-native";
 import useTheme from "../hooks/useTheme";
 import { ICategory } from "../types/data";
 import { CategoryList } from "./CategoryList";
+import ModalView from "./utils/ModalView";
 
 export default function CategoriesModel({
   open,
   onClose,
+  categories,
   setSelectedCategory,
   selectedCategory,
 }: {
   open: boolean;
   onClose: () => void;
-  setSelectedCategory: React.Dispatch<React.SetStateAction<ICategory | null>>;
+  categories: ICategory[];
+  setSelectedCategory: (category: ICategory) => void;
   selectedCategory: ICategory | null;
 }) {
   const [searchText, setSearchText] = useState<string>("");
@@ -35,57 +30,29 @@ export default function CategoriesModel({
   });
 
   return (
-    <Modal
-      visible={open}
-      animationType="slide"
-      backdropColor={"#0000002d"}
-      transparent={false}
-      onRequestClose={() => {
-        onClose();
-      }}
-    >
-      <Pressable style={styles.centeredView}>
-        {/* <View> */}
-        <View
-          style={{ ...styles.modalView, backgroundColor: colors.background }}
-        >
-          <View style={styles.modalHeader}>
-            <Text style={{ fontSize: 20 }}>Categories</Text>
-            <Pressable onPress={() => onClose()}>
-              <Ionicons
-                name="close-outline"
-                size={24}
-                color={colors.textPrimary}
-              />
-            </Pressable>
-          </View>
-          {/* text input */}
-          <View
-            style={{
-              ...styles.textInputContainer,
-              borderColor: colors.textPrimary,
-            }}
-          >
-            <Ionicons
-              name="search-outline"
-              size={24}
-              color={colors.textPrimary}
-            />
-            <TextInput
-              placeholder="Enter category name"
-              style={styles.textInput}
-              value={searchText}
-              onChangeText={setSearchText}
-            />
-          </View>
-          <CategoryList
-            data={filteredCategories}
-            setSelectedCategory={setSelectedCategory}
-            selectedCategory={selectedCategory}
-          />
-        </View>
-      </Pressable>
-    </Modal>
+    <ModalView open={open} onClose={onClose} flex={1} title="Categories">
+      {/* text input */}
+      <View
+        style={{
+          ...styles.textInputContainer,
+          borderColor: colors.textPrimary,
+        }}
+      >
+        <Ionicons name="search-outline" size={24} color={colors.textPrimary} />
+        <TextInput
+          placeholder="Enter category name"
+          style={{ ...styles.textInput, color: colors.textPrimary }}
+          placeholderTextColor={colors.textMuted}
+          value={searchText}
+          onChangeText={setSearchText}
+        />
+      </View>
+      <CategoryList
+        data={filteredCategories}
+        setSelectedCategory={setSelectedCategory}
+        selectedCategory={selectedCategory}
+      />
+    </ModalView>
   );
 }
 

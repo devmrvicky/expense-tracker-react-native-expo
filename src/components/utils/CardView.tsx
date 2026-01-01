@@ -6,6 +6,7 @@ const CardView = ({
   children,
   flexDirection,
   padding,
+  onFocus,
 }: {
   children: React.ReactNode;
   flexDirection?:
@@ -15,6 +16,7 @@ const CardView = ({
     | "column-reverse"
     | undefined;
   padding?: number;
+  onFocus?: () => void;
 }) => {
   const { colors } = useTheme();
   return (
@@ -33,15 +35,16 @@ const CardView = ({
 
 const styles = StyleSheet.create({
   container: {
-    // flex: 1,
-    // flexDirection: "row",
-    // justifyContent: "space-between",
-    // alignItems: "center",
     padding: 10,
-    // borderWidth: 1,
     paddingHorizontal: 20,
     borderRadius: 10,
-    // marginTop: 10,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
   },
 });
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import { categoryIcons } from "../data/categories";
 import useTheme from "../hooks/useTheme";
+import useCategoriesStore from "../zustand/useCategoriesStore";
 import ModalView from "./utils/ModalView";
 
 const CategoryIconsModal = ({
@@ -16,6 +16,7 @@ const CategoryIconsModal = ({
   setSelectedIcon: React.Dispatch<React.SetStateAction<string>>;
 }) => {
   const { colors } = useTheme();
+  const categoryIcons = useCategoriesStore((store) => store.categoryIcons);
   return (
     <ModalView open={open} onClose={onClose} title="Choose icon" flex={0}>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>

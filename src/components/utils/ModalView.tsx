@@ -38,7 +38,11 @@ export default function ModalView({
           }}
         >
           <View style={styles.modalHeader}>
-            {title && <Text style={{ fontSize: 20 }}>{title}</Text>}
+            {title && (
+              <Text style={{ fontSize: 20, color: colors.textPrimary }}>
+                {title}
+              </Text>
+            )}
             <Pressable onPress={() => onClose()}>
               <Ionicons
                 name="close-outline"

@@ -1,26 +1,64 @@
 import AddButton from "@/src/components/AddButton";
 import BalanceCard from "@/src/components/BalanceCard";
 import DateChanger from "@/src/components/DateChanger";
+import EmptyTransaction from "@/src/components/EmptyTransaction";
 import ExpenseCard from "@/src/components/ExpenseCard";
 import UserProfile from "@/src/components/UserProfile";
 import useTheme from "@/src/hooks/useTheme";
 import { spacing } from "@/src/themes";
-import useTransactionsStore from "@/src/zustand/storage";
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import useTransactionsStore from "@/src/zustand/useTransactionsStore";
+import * as Haptics from "expo-haptics";
+import { useFocusEffect } from "expo-router";
+import React, { useState } from "react";
+import { BackHandler, FlatList, StyleSheet, Text, View } from "react-native";
 
 export default function Home() {
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
+  const [optionsVisible, setOptionsVisible] = useState(false);
   const { colors } = useTheme();
 
   const transactions = useTransactionsStore((store) => store.transactions);
   const date = useTransactionsStore((store) => store.date);
+  console.log({ dateFromHome: date.getMonth() });
   const filteredTransactions = transactions.filter(
-    (transaction) => transaction.date.getMonth() === date.getMonth()
+    (transaction) =>
+      new Date(transaction.createdAt).getMonth() === date.getMonth()
+  );
+
+  const handleLongPressOnTransaction = (id: string) => {
+    console.log(`long pressed on ${id}`);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setSelectedItemIds((prev) => [...prev, id]);
+    setOptionsVisible(true);
+  };
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const onBackPress = () => {
+        console.log("back pressed in expense card");
+        if (optionsVisible) {
+          setOptionsVisible(false);
+          setSelectedItemIds([]);
+          return true; // prevent default back
+        }
+        return false; // allow navigation
+      };
+
+      const sub = BackHandler.addEventListener(
+        "hardwareBackPress",
+        onBackPress
+      );
+
+      return () => {
+        sub.remove();
+      };
+    }, [optionsVisible])
   );
 
   return (
     // <ScrollView>
     <View style={{ ...styles.homeScreen, backgroundColor: colors.background }}>
-      <View style={{ flex: 1, gap: 5 }}>
+      <View style={{ flex: 1, gap: 5, paddingBottom: 10 }}>
         <View style={styles.header}>
           <UserProfile userName="VikashK." />
           {/* <TouchableOpacity>
@@ -34,15 +72,23 @@ export default function Home() {
         </Text>
         <FlatList
           data={filteredTransactions}
-          renderItem={({ item }) => <ExpenseCard {...item} />}
+          renderItem={({ item }) => (
+            <ExpenseCard
+              {...item}
+              handleLongPressOnTransaction={handleLongPressOnTransaction}
+              selectedItemIds={selectedItemIds}
+              optionsVisible={optionsVisible}
+              setOptionsVisible={setOptionsVisible}
+              setSelectedItemIds={setSelectedItemIds}
+            />
+          )}
           keyExtractor={(item) => item.id}
           style={{ flex: 1 }}
           contentContainerStyle={{
             gap: 5,
           }}
-          ListEmptyComponent={
-            <Text>There is no any transaction in this month.</Text>
-          }
+          ListEmptyComponent={<EmptyTransaction />}
+          showsVerticalScrollIndicator={false}
         />
       </View>
 

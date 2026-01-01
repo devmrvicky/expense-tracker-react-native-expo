@@ -25,6 +25,7 @@ const ExpensTypeBtn = ({
         ...styles.expenseType,
         backgroundColor:
           expenseType === activeExpenseType ? colors.primary : colors.card,
+        borderColor: colors.border,
       }}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>

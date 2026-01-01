@@ -10,7 +10,7 @@ interface ICategoryListProps {
   type?: "expense" | "income";
   data: ICategory[];
   emptyText?: string;
-  setSelectedCategory: React.Dispatch<React.SetStateAction<ICategory | null>>;
+  setSelectedCategory: (category: ICategory) => void;
   selectedCategory?: ICategory | null;
 }
 
@@ -47,7 +47,7 @@ export const CategoryList = ({
             backgroundColor:
               item.id === selectedCategory?.id
                 ? colors.primaryLight
-                : colors.card,
+                : "transparent",
           }}
           underlayColor={colors.overlay}
           onPress={() => {

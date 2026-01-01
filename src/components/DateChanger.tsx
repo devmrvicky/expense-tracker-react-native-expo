@@ -1,34 +1,16 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import useDate from "../hooks/useDate";
 import useTheme from "../hooks/useTheme";
-import useTransactionsStore from "../zustand/storage";
-
-const months = [
-  "JAN",
-  "FEB",
-  "MAR",
-  "APR",
-  "MAY",
-  "JUN",
-  "JUL",
-  "AUG",
-  "SEP",
-  "OCT",
-  "NOV",
-  "DEC",
-];
 
 const DateChanger = () => {
   const { colors } = useTheme();
-  const Date = useTransactionsStore((store) => store.date);
-  const formatedDate = `${Date.getDate()} ${
-    months[Date.getMonth()]
-  }, ${Date.getFullYear()}`;
+  const { formatedDate, handleIncreaseDate, handleDecreaseDate } = useDate();
 
   return (
     <View style={{ ...styles.container, backgroundColor: colors.card }}>
-      <TouchableOpacity>
+      <TouchableOpacity onPress={handleDecreaseDate}>
         <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
       </TouchableOpacity>
       <TouchableOpacity style={styles.date}>
@@ -36,7 +18,7 @@ const DateChanger = () => {
           {formatedDate}
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity>
+      <TouchableOpacity onPress={handleIncreaseDate}>
         <Ionicons name="chevron-forward" size={24} color={colors.textPrimary} />
       </TouchableOpacity>
     </View>

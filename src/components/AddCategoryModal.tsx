@@ -1,3 +1,4 @@
+import { useSQLiteContext } from "expo-sqlite";
 import React, { useEffect, useState } from "react";
 import {
   StyleSheet,
@@ -7,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { TextInput } from "react-native-gesture-handler";
+import useSQLiteDB from "../hooks/useSQLiteDB";
 import useTheme from "../hooks/useTheme";
 import { ICategory } from "../types/data";
 import useCategoriesStore from "../zustand/useCategoriesStore";
@@ -28,9 +30,18 @@ const AddCategoryModal = ({
   const [categoryName, setCategoryName] = useState<string>("");
   const { colors } = useTheme();
 
-  const addCategory = useCategoriesStore((store) => store.addCategory);
+  const addCategoryInLocal = useCategoriesStore(
+    (store) => store.addCategoryInLocal
+  );
+  const updateRecentUsedCategories = useCategoriesStore(
+    (store) => store.updateRecentUsedCategories
+  );
 
-  const handleAddCategory = () => {
+  const { addCategory } = useSQLiteDB();
+
+  const db = useSQLiteContext();
+
+  const handleAddCategory = async () => {
     const newCategory: ICategory = {
       id: Date.now().toString(),
       color: "yellow",
@@ -39,7 +50,7 @@ const AddCategoryModal = ({
       type: expenseType,
     };
 
-    addCategory(newCategory);
+    await addCategory(newCategory);
     setCategoryName("");
     setSelectedIcon("");
     onClose();
@@ -65,7 +76,12 @@ const AddCategoryModal = ({
         </TouchableHighlight>
         <TextInput
           placeholder="Enter your category name"
-          style={{ ...styles.input, borderColor: colors.border }}
+          style={{
+            ...styles.input,
+            borderColor: colors.border,
+            color: colors.textPrimary,
+          }}
+          placeholderTextColor={colors.textMuted}
           autoFocus
           value={categoryName}
           onChangeText={setCategoryName}
@@ -74,7 +90,7 @@ const AddCategoryModal = ({
           style={{ ...styles.saveBtn, borderColor: colors.border }}
           onPress={handleAddCategory}
         >
-          <Text>Save</Text>
+          <Text style={{ color: colors.textPrimary }}>Save</Text>
         </TouchableOpacity>
       </View>
 

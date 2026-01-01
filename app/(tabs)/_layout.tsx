@@ -1,9 +1,21 @@
+import useSQLiteDB from "@/src/hooks/useSQLiteDB";
+import useSQLiteTransactionDB from "@/src/hooks/useSQLiteTransactionDB";
 import useTheme from "@/src/hooks/useTheme";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Tabs } from "expo-router";
+import { Tabs, useFocusEffect } from "expo-router";
 
 export default function TabsLayout() {
   const { colors } = useTheme();
+
+  const { getAllTransactions } = useSQLiteTransactionDB();
+  const { getAllCategories } = useSQLiteDB();
+
+  useFocusEffect(() => {
+    async function fetchData() {
+      await Promise.all([getAllCategories(), getAllTransactions()]);
+    }
+    fetchData();
+  });
 
   return (
     <Tabs

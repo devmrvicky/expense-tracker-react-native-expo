@@ -1,17 +1,18 @@
 import { create } from "zustand";
-import { categories } from "../data/categories";
 import { ICategory } from "../types/data";
 
 interface ICategoriesStoreState {
   categories: ICategory[];
-  addCategory: (category: ICategory) => void;
+  addCategoryInLocal: (category: ICategory) => void;
   recentUsedCategories: ICategory[];
   updateRecentUsedCategories: (category: ICategory) => void;
+  setCategories: (categories: ICategory[]) => void;
+  categoryIcons: string[];
 }
 
 const useCategoriesStore = create<ICategoriesStoreState>((set) => ({
-  categories: categories,
-  addCategory: (category: ICategory) =>
+  categories: [],
+  addCategoryInLocal: (category: ICategory) =>
     set((state) => ({
       categories: [category, ...state.categories],
     })),
@@ -24,6 +25,45 @@ const useCategoriesStore = create<ICategoriesStoreState>((set) => ({
         3
       ),
     })),
+  setCategories: (categories: ICategory[]) =>
+    set(() => ({
+      categories: categories,
+    })),
+  categoryIcons: [
+    "🍔",
+    "🍎",
+    "💡",
+    "📚",
+    "🎵",
+    "⚽",
+    "💻",
+    "📱",
+    "☕",
+    "🍩",
+    "🌟",
+    "🚴‍♂️",
+    "🍽️",
+    "🚗",
+    "🏥",
+    "🎬",
+    "💇",
+    "🎁",
+    "➕",
+    "✈️",
+    "🛍️",
+    "🎉",
+    "💰",
+    "💼",
+    "📺",
+    "🛒",
+    "📦",
+    "📈",
+    "💳",
+    "🧑‍💻",
+    "🎓",
+    "🏢",
+    "🏠",
+  ],
 }));
 
 export default useCategoriesStore;

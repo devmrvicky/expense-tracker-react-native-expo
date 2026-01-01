@@ -6,7 +6,9 @@ export interface transactionsStoreState {
   setTransactions: (transactions: ITransaction[]) => void;
   addTransaction: (transactions: ITransaction) => void;
 
+  filterExpensesBy: "day" | "week" | "month" | "year";
   date: Date;
+  setDate: (date: Date) => void;
 }
 
 const useTransactionsStore = create<transactionsStoreState>((set) => ({
@@ -17,7 +19,10 @@ const useTransactionsStore = create<transactionsStoreState>((set) => ({
       transactions: [transaction, ...state.transactions],
     })),
 
+  filterExpensesBy: "month",
+
   date: new Date(),
+  setDate: (date: Date) => set(() => ({ date })),
 }));
 
 export default useTransactionsStore;

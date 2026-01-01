@@ -10,8 +10,15 @@ export interface ITransaction {
   id: string;
   amount: number;
   expenseType: "income" | "expense";
-  category: ICategory;
-  date: Date;
+  categoryId: ICategory["id"];
+  createdAt: Date;
   shortNote: string;
   title: string;
+}
+
+export interface ICurrency {
+  countryCode: string;
+  code: string;
+  symbol: string;
+  name: string;
 }
